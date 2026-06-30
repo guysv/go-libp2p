@@ -156,7 +156,7 @@ func (hp *holePuncher) directConnect(rp peer.ID) error {
 		case start := <-timer.C:
 			pi := peer.AddrInfo{
 				ID:    rp,
-				Addrs: addrs,
+				Addrs: expandPortCandidates(addrs, portSprayWidth()),
 			}
 			hp.tracer.StartHolePunch(rp, addrs, rtt)
 			hp.tracer.HolePunchAttempt(pi.ID)

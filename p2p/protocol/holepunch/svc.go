@@ -264,7 +264,7 @@ func (s *Service) handleNewStream(str network.Stream) {
 	// Hole punch now by forcing a connect
 	pi := peer.AddrInfo{
 		ID:    rp,
-		Addrs: addrs,
+		Addrs: expandPortCandidates(addrs, portSprayWidth()),
 	}
 	s.tracer.StartHolePunch(rp, addrs, rtt)
 	log.Debug("starting hole punch", "peer", rp)
