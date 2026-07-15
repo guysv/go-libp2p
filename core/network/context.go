@@ -30,6 +30,17 @@ func WithForceDirectDial(ctx context.Context, reason string) context.Context {
 }
 
 // EXPERIMENTAL
+// WithoutForceDirectDial constructs a new context that clears any force-direct-dial option set on
+// the context, permitting a proxied/relayed connection to be used. Backported from upstream for the
+// webrtcprivate transport, which needs a relayed connection for signalling before hole-punching.
+func WithoutForceDirectDial(ctx context.Context) context.Context {
+	if v := ctx.Value(forceDirectDial); v == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, forceDirectDial, nil)
+}
+
+// EXPERIMENTAL
 // GetForceDirectDial returns true if the force direct dial option is set in the context.
 func GetForceDirectDial(ctx context.Context) (forceDirect bool, reason string) {
 	v := ctx.Value(forceDirectDial)

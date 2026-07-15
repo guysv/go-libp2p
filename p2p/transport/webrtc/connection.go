@@ -41,7 +41,7 @@ type dataChannel struct {
 
 type connection struct {
 	pc        *webrtc.PeerConnection
-	transport *WebRTCTransport
+	transport tpt.Transport
 	scope     network.ConnManagementScope
 
 	closeOnce sync.Once
@@ -67,7 +67,7 @@ type connection struct {
 func newConnection(
 	direction network.Direction,
 	pc *webrtc.PeerConnection,
-	transport *WebRTCTransport,
+	transport tpt.Transport,
 	scope network.ConnManagementScope,
 
 	localPeer peer.ID,
@@ -121,9 +121,14 @@ func newConnection(
 	return c, nil
 }
 
-// ConnState implements transport.CapableConn
+// ConnState implements transport.CapableConn. The transport name is inferred from the concrete
+// transport: the webrtc-direct transport reports "webrtc-direct"; any other transport reusing this
+// connection type (the webrtcprivate / private-to-private transport) reports "webrtc".
 func (c *connection) ConnState() network.ConnectionState {
-	return network.ConnectionState{Transport: "webrtc-direct"}
+	if _, ok := c.transport.(*WebRTCTransport); ok {
+		return network.ConnectionState{Transport: "webrtc-direct"}
+	}
+	return network.ConnectionState{Transport: "webrtc"}
 }
 
 // Close closes the underlying peerconnection.
